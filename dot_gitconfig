@@ -1,0 +1,43 @@
+[alias]
+	co = checkout
+	ci = commit
+	rb = rebase
+	s = status
+	assume   = update-index --assume-unchanged
+	unassume = update-index --no-assume-unchanged
+	assumed  = "!git ls-files -v | grep ^h | cut -c 3-"
+	praise = blame
+[merge]
+	tool = opendiff
+[difftool "default-difftool"]
+  cmd = code --wait --diff $LOCAL $REMOTE
+[push]
+	default = current
+[user]
+	name = Sarkis Einarsson
+	email = sarkis@orderlymeds.com
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGTAWDo3h/3hHMeiMeZk5ZhyXrRQH20cco4NYkkNAR4J
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+[commit]
+	gpgsign = true
+[core]
+	editor = code --wait
+	excludesfile = /Users/sarkis/.gitignore_global
+[pull]
+	rebase = true
+[init]
+	defaultBranch = main
+[rebase]
+	autosquash = true
+	autostash = true
+[rerere]
+	enabled = true
+[url "git@github.com:"]
+	insteadOf = "gh:"
+[diff]
+	algorithm = histogram
+[branch]
+	sort = -committerdate

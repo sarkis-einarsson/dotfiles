@@ -1,0 +1,52 @@
+export BASH_SILENCE_DEPRECATION_WARNING=1
+
+# Make the path correct for homebrew and install Brewfile depedencies
+if  [ "$(uname -m)" == "arm64" ]; then
+  eval $(/opt/homebrew/bin/brew shellenv)
+else
+  eval $(brew shellenv)
+fi
+brew bundle check --file $HOME/Brewfile || {
+  brew bundle --file $HOME/Brewfile
+}
+
+# Setup bash completions and secrets
+[ -f $HOMEBREW_PREFIX/libexec/asdf.sh ] && . $HOMEBREW_PREFIX/libexec/asdf.sh
+[ -f $HOMEBREW_PREFIX/etc/bash_completion.d/asdf.bash ] && . $HOMEBREW_PREFIX/etc/bash_completion.d/asdf.bash
+[ -n "$(which fzf)" ] && [ -f "$HOME/.fzf.bash" ] && source $HOME/.fzf.bash
+[ -f "$HOME/git-completion.bash" ] && source $HOME/git-completion.bash
+[ -n "$(which op)" ] && source <(op completion bash)
+GITAWAREPROMPT="$HOME/.bash/git-aware-prompt"
+[ -f "$GITAWAREPROMPT/main.sh" ] && source "$GITAWAREPROMPT/main.sh"
+
+# Configure bash
+export EDITOR='code --wait'
+shopt -s histappend
+HISTSIZE=
+HISTFILESIZE=
+export PS1="(\W\[$txtcyn\]\$git_branch\[$txtred\]\$git_dirty\[$txtrst\]) \$ "
+export GPG_TTY=$(tty) # Need for signing commits with GPG
+
+# Aliases
+alias e='code .'
+alias be='bundle exec '
+alias dc='docker-compose'
+alias kc='kubectl'
+alias kx='kubectx'
+alias kn='kubens'
+alias ll="ls -l"
+
+# Ruby -- fix for pg (https://github.com/ged/ruby-pg/issues/538)
+export PGGSSENCMODE="disable"
+
+# Set gopath
+export GOPATH=$HOME/go
+
+# PATH updates
+export PATH="./bin:$PATH" # Add project binaries to the path
+export PATH="$HOME/bin:$PATH" # Add personal binaries to the path
+export PATH="/opt/homebrew/opt/libpq/bin:$PATH" # Add homebrew libpq fix
+export PATH="$HOME/.asdf/shims:$PATH" # Add asdf shimm
+
+# jj autocomplete
+source <(jj util completion bash)
